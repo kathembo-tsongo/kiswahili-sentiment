@@ -1,0 +1,39 @@
+{
+  "train": {
+    "raw_rows": 1810,
+    "empty_or_bad_label_removed": 0,
+    "duplicates_removed": 8,
+    "leaked_rows_removed": 5,
+    "final_rows": 1797,
+    "label_counts": {
+      "neutral": 1066,
+      "positive": 540,
+      "negative": 191
+    },
+    "mean_words": 16.94
+  },
+  "dev": {
+    "raw_rows": 453,
+    "empty_or_bad_label_removed": 0,
+    "duplicates_removed": 0,
+    "final_rows": 453,
+    "label_counts": {
+      "neutral": 268,
+      "positive": 137,
+      "negative": 48
+    },
+    "mean_words": 16.32
+  },
+  "test": {
+    "raw_rows": 748,
+    "empty_or_bad_label_removed": 0,
+    "duplicates_removed": 0,
+    "final_rows": 748,
+    "label_counts": {
+      "neutral": 444,
+      "positive": 224,
+      "negative": 80
+    },
+    "mean_words": 17.31
+  }
+}

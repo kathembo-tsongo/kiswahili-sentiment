@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+# Large fine-tuned transformer weights are published on the Hugging Face Hub instead
+models/*/
+!models/README.md
+results.zip

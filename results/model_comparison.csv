@@ -1,0 +1,3 @@
+run,model,accuracy,f1_weighted,f1_macro,f1_negative,f1_neutral,f1_positive
+majority_class,Majority class,0.5936,0.4422,0.2483,0.0,0.745,0.0
+tfidf_logreg,TF-IDF + LogReg,0.5749,0.5679,0.4751,0.2946,0.6725,0.4581
