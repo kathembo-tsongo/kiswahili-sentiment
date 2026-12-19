@@ -144,7 +144,6 @@ https://github.com/afrisenti-semeval/afrisent-semeval-2023
 - Muhammad, S. H., et al. (2023). *SemEval-2023 Task 12: Sentiment Analysis for African Languages (AfriSenti-SemEval).* SemEval 2023.
 - Alabi, J. O., Adelani, D. I., Mosbach, M., & Klakow, D. (2022). *Adapting Pre-trained Language Models to African Languages via Multilingual Adaptive Fine-Tuning.* COLING 2022.
 
-## Team
+## Author
 
 - Kathembo Tsongo Dieudonne - MSIT, Strathmore University
-- *(add group members)*
