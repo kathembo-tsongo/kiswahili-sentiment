@@ -6,8 +6,8 @@ telecom) pastes customer tweets/comments in Kiswahili and instantly sees whether
 are negative, neutral or positive, so complaints can be prioritised.
 
 Usage:
-    python app.py                                    # uses models/afroxlmr_base
-    MODEL_PATH=<hf-username>/afroxlmr-swahili-sentiment python app.py
+    python app.py                  # best local model, or kathembo-tsongo/afroxlmr-swahili-sentiment from the Hub
+    MODEL_PATH=models/afroxlmr_base python app.py      # any other local model or Hub id
     python app.py --share                            # public link (useful on Colab)
 """
 import os
@@ -18,9 +18,9 @@ import gradio as gr
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
-from predict import SentimentClassifier  # noqa: E402
+from predict import SentimentClassifier, default_model  # noqa: E402
 
-MODEL_PATH = os.environ.get("MODEL_PATH", str(Path(__file__).parent / "models" / "afroxlmr_base"))
+MODEL_PATH = os.environ.get("MODEL_PATH") or default_model()
 clf = SentimentClassifier(MODEL_PATH)
 
 EXAMPLES = [

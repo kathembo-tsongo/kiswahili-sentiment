@@ -1,3 +1,7 @@
 run,model,accuracy,f1_weighted,f1_macro,f1_negative,f1_neutral,f1_positive
 majority_class,Majority class,0.5936,0.4422,0.2483,0.0,0.745,0.0
 tfidf_logreg,TF-IDF + LogReg,0.5749,0.5679,0.4751,0.2946,0.6725,0.4581
+xlmr_base,XLM-R base (class-weighted),0.5414,0.5489,0.5185,0.4688,0.5894,0.4972
+afroxlmr_base,AfroXLMR base (class-weighted),0.5187,0.5221,0.5113,0.4856,0.5315,0.5167
+xlmr_base_noweights,XLM-R base (plain loss),0.5922,0.4419,0.2482,0.0,0.7445,0.0
+afroxlmr_base_noweights,AfroXLMR base (plain loss),0.6163,0.6117,0.5655,0.5341,0.7018,0.4608

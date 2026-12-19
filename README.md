@@ -16,7 +16,8 @@ relying on English-only sentiment tools.
 | Task | 3-class sentiment classification of tweets |
 | Dataset | AfriSenti - Swahili (3,011 labelled tweets, CC BY 4.0) |
 | Base model | [`Davlan/afro-xlmr-base`](https://huggingface.co/Davlan/afro-xlmr-base) |
-| Fine-tuned model | `https://huggingface.co/<your-hf-username>/afroxlmr-swahili-sentiment` |
+| Fine-tuned model | [`kathembo-tsongo/afroxlmr-swahili-sentiment`](https://huggingface.co/kathembo-tsongo/afroxlmr-swahili-sentiment) |
+| Best result (test) | Weighted F1 **0.612**, macro F1 **0.566** (AfroXLMR-base, plain loss) |
 | Metrics | Weighted F1 (official AfriSenti metric), macro F1, accuracy, per-class F1 |
 
 ---
@@ -53,7 +54,7 @@ kiswahili-sentiment/
 Python 3.10+ is required. A GPU is strongly recommended for fine-tuning (free Google Colab T4 works).
 
 ```bash
-git clone https://github.com/<your-username>/kiswahili-sentiment.git
+git clone https://github.com/kathembo-tsongo/kiswahili-sentiment.git
 cd kiswahili-sentiment
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -69,9 +70,11 @@ python src/eda.py                  # 2. dataset figures -> results/figures/
 python src/baseline.py             # 3. baselines       -> results/majority_class, results/tfidf_logreg
 python src/train.py                # 4. fine-tune AfroXLMR -> models/afroxlmr_base, results/afroxlmr_base
 python src/train.py --model_name xlm-roberta-base --run_name xlmr_base   # 5. comparison model
-python src/compare_results.py      # 6. comparison table and charts
-python src/predict.py --text "Huduma ya benki hii ni mbaya sana"         # 7. inference
-python app.py                      # 8. demo app (add --share for a public link)
+python src/train.py --run_name afroxlmr_base_noweights --no_class_weights  # 6. final model (plain loss)
+python src/train.py --model_name xlm-roberta-base --run_name xlmr_base_noweights --no_class_weights
+python src/compare_results.py      # 7. comparison table and charts
+python src/predict.py --text "Huduma ya benki hii ni mbaya sana"         # 8. inference
+python app.py                      # 9. demo app (add --share for a public link)
 ```
 
 **Easiest option:** open `notebooks/Kiswahili_Sentiment_AfroXLMR_Colab.ipynb` in Google Colab,
@@ -97,9 +100,9 @@ select a T4 GPU and run all cells.
    5 training tweets that also appear in dev/test (leakage).
 2. **Baselines:** majority class; TF-IDF (word 1-2 grams + character 2-5 grams) with class-balanced
    Logistic Regression, C tuned on the dev set.
-3. **Fine-tuning:** AfroXLMR-base with a 3-class classification head, class-weighted cross-entropy
-   (negative tweets are only ~11% of the data), AdamW, lr 2e-5, linear warm-up (10%), up to 6 epochs,
-   best epoch chosen by dev macro-F1.
+3. **Fine-tuning:** AfroXLMR-base and XLM-R base with a 3-class classification head, AdamW, lr 2e-5,
+   linear warm-up (10%), up to 6 epochs, best epoch chosen by dev macro-F1. Each model is trained twice:
+   with class-weighted cross-entropy (negative tweets are only ~11% of the data) and with plain cross-entropy.
 4. **Evaluation:** on the held-out AfriSenti test set (748 tweets), never used for training or model selection.
 
 ## Results (test set, 748 tweets)
@@ -108,16 +111,27 @@ select a T4 GPU and run all cells.
 |---|---|---|---|---|---|---|
 | Majority class | 0.5936 | 0.4422 | 0.2483 | 0.0000 | 0.7450 | 0.0000 |
 | TF-IDF + LogReg | 0.5749 | 0.5679 | 0.4751 | 0.2946 | 0.6725 | 0.4581 |
-| XLM-R base (fine-tuned) | *run `train.py`* | | | | | |
-| AfroXLMR base (fine-tuned) | *run `train.py`* | | | | | |
+| XLM-R base, class-weighted | 0.5414 | 0.5489 | 0.5185 | 0.4688 | 0.5894 | 0.4972 |
+| AfroXLMR base, class-weighted | 0.5187 | 0.5221 | 0.5113 | 0.4856 | 0.5315 | **0.5167** |
+| XLM-R base, plain loss | 0.5922 | 0.4419 | 0.2482 | 0.0000 | 0.7445 | 0.0000 |
+| **AfroXLMR base, plain loss (final)** | **0.6163** | **0.6117** | **0.5655** | **0.5341** | 0.7018 | 0.4608 |
 
-The full table is regenerated in `results/model_comparison.md` by `src/compare_results.py`.
+- The final model (AfroXLMR, plain loss) is best on accuracy, weighted F1, macro F1 and negative F1.
+- Class weights over-corrected AfroXLMR (too many neutral tweets pushed to other classes), but without
+  them XLM-R collapsed to predicting "neutral" for every tweet. African-language pre-training let AfroXLMR
+  learn the minority classes without re-weighting.
+- All runs use one random seed (42); with 453 dev and 748 test tweets, differences of about 0.02 are within noise.
+
+Full tables: `results/model_comparison.md`; figures: `results/figures/`.
+
+**Known issue:** the HTML-residue rule removes `gtgt` but not the longer `gtgtgt` (a handful of tweets).
+It is left unchanged so that the code reproduces the reported results exactly.
 
 ## Using the fine-tuned model
 
 ```python
 from transformers import pipeline
-clf = pipeline("text-classification", model="models/afroxlmr_base")   # or the Hugging Face Hub id
+clf = pipeline("text-classification", model="kathembo-tsongo/afroxlmr-swahili-sentiment")
 clf(["Asante sana kwa huduma nzuri", "Umeme umekatika tena leo"])
 ```
 

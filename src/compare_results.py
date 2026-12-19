@@ -23,8 +23,10 @@ from config import FIGURES, LABELS, RESULTS
 DISPLAY_NAMES = {
     "majority_class": "Majority class",
     "tfidf_logreg": "TF-IDF + LogReg",
-    "xlmr_base": "XLM-R base (fine-tuned)",
-    "afroxlmr_base": "AfroXLMR base (fine-tuned)",
+    "xlmr_base": "XLM-R base (class-weighted)",
+    "afroxlmr_base": "AfroXLMR base (class-weighted)",
+    "xlmr_base_noweights": "XLM-R base (plain loss)",
+    "afroxlmr_base_noweights": "AfroXLMR base (plain loss)",
 }
 ORDER = list(DISPLAY_NAMES)
 

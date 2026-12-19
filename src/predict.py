@@ -3,20 +3,30 @@ Load the saved fine-tuned model and classify new Kiswahili text.
 
 Usage:
     python src/predict.py --text "Huduma ya benki hii ni mbaya sana"
-    python src/predict.py --model_dir models/afroxlmr_base --file my_tweets.txt
-    python src/predict.py --model_dir <hf-username>/afroxlmr-swahili-sentiment --text "Asante sana"
+    python src/predict.py --model_dir models/afroxlmr_base_noweights --file my_tweets.txt
+    python src/predict.py --model_dir kathembo-tsongo/afroxlmr-swahili-sentiment --text "Asante sana"
+
+By default the best local model (models/afroxlmr_base_noweights) is used, or the Hugging Face Hub copy if
+it has not been trained locally.
 """
 import argparse
 
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from config import MODELS
+from config import BEST_RUN, HF_MODEL_ID, MODELS
 from preprocess import clean_text
 
 
+def default_model() -> str:
+    """Use the locally trained best model if present, otherwise download it from the Hugging Face Hub."""
+    local = MODELS / BEST_RUN
+    return str(local) if (local / "config.json").exists() else HF_MODEL_ID
+
+
 class SentimentClassifier:
-    def __init__(self, model_dir: str = str(MODELS / "afroxlmr_base")):
+    def __init__(self, model_dir: str | None = None):
+        model_dir = model_dir or default_model()
         self.tokenizer = AutoTokenizer.from_pretrained(model_dir)
         self.model = AutoModelForSequenceClassification.from_pretrained(model_dir)
         self.model.eval()
@@ -38,7 +48,7 @@ class SentimentClassifier:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model_dir", default=str(MODELS / "afroxlmr_base"))
+    ap.add_argument("--model_dir", default=None, help="Local folder or Hugging Face model id")
     ap.add_argument("--text", nargs="*", help="One or more texts to classify")
     ap.add_argument("--file", help="Text file with one message per line")
     args = ap.parse_args()
